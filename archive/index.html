@@ -18,7 +18,7 @@
       font-family: monospace;
       text-align: center;
     }
-    main { max-width: 640px; }
+    main { width: min(100%, 440px); }
     h1 {
       margin: 0 0 22px;
       font-size: clamp(28px, 6vw, 42px);
@@ -37,6 +37,39 @@
       letter-spacing: .18em;
       line-height: 1.8;
     }
+    form { margin-top: 30px; }
+    input {
+      width: 100%;
+      padding: 14px 12px;
+      border: 1px solid #333;
+      border-radius: 0;
+      outline: none;
+      background: #101010;
+      color: #e8e8e8;
+      font: 13px monospace;
+      text-align: center;
+      letter-spacing: .12em;
+    }
+    input:focus { border-color: #777; }
+    button {
+      margin-top: 12px;
+      padding: 12px 24px;
+      border: 1px solid #555;
+      background: transparent;
+      color: #aaa;
+      font: 11px monospace;
+      letter-spacing: .2em;
+      cursor: pointer;
+    }
+    button:hover { border-color: #aaa; color: #fff; }
+    #message {
+      min-height: 18px;
+      margin-top: 18px;
+      color: #777;
+      font-size: 11px;
+      letter-spacing: .1em;
+    }
+    #archive-content { display: none; }
     footer {
       position: fixed;
       bottom: 22px;
@@ -48,10 +81,61 @@
 </head>
 <body>
   <main>
-    <h1>ARCHIVE</h1>
-    <div class="line"></div>
-    <p>LAMB 3301<br>ACCESS PROTOCOL PENDING</p>
+    <section id="gate">
+      <h1>ARCHIVE</h1>
+      <div class="line"></div>
+      <p>LAMB 3301<br>IDENTITY VERIFICATION REQUIRED</p>
+      <form id="access-form">
+        <input id="password" type="password" placeholder="ACCESS KEY" autocomplete="off" aria-label="Hasło dostępu" required>
+        <button type="submit">VERIFY</button>
+      </form>
+      <div id="message" role="status" aria-live="polite"></div>
+    </section>
+
+    <section id="archive-content">
+      <h1>ACCESS GRANTED</h1>
+      <div class="line"></div>
+      <p>WITAJ W ARCHIWUM<br>LAMB 3301</p>
+    </section>
   </main>
   <footer>3301</footer>
+
+  <script>
+    // Client-side gate only. This is not server-side authentication.
+    const expectedHash = "4393be391c93c33249d21e862d3042791a78cdd2fb3eacdef33d3de33352194f";
+
+    async function sha256(value) {
+      const bytes = new TextEncoder().encode(value);
+      const digest = await crypto.subtle.digest("SHA-256", bytes);
+      return Array.from(new Uint8Array(digest))
+        .map(byte => byte.toString(16).padStart(2, "0"))
+        .join("");
+    }
+
+    document.getElementById("access-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      const input = document.getElementById("password");
+      const message = document.getElementById("message");
+      const button = event.currentTarget.querySelector("button");
+      button.disabled = true;
+      message.textContent = "VERIFYING...";
+
+      try {
+        const suppliedHash = await sha256(input.value);
+        if (suppliedHash === expectedHash) {
+          document.getElementById("gate").style.display = "none";
+          document.getElementById("archive-content").style.display = "block";
+        } else {
+          message.textContent = "ACCESS DENIED";
+          input.value = "";
+          input.focus();
+        }
+      } catch {
+        message.textContent = "VERIFICATION ERROR";
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
 </body>
 </html>
