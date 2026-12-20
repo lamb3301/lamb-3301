@@ -10,15 +10,13 @@
     body {
       margin: 0;
       min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 24px;
+      padding: 48px 20px 70px;
       background: #080808;
       color: #e8e8e8;
       font-family: monospace;
       text-align: center;
     }
-    main { width: min(100%, 440px); }
+    main { width: min(100%, 900px); margin: 0 auto; }
     h1 {
       margin: 0 0 22px;
       font-size: clamp(28px, 6vw, 42px);
@@ -37,7 +35,7 @@
       letter-spacing: .18em;
       line-height: 1.8;
     }
-    form { margin-top: 30px; }
+    form { margin: 30px auto 0; max-width: 440px; }
     input {
       width: 100%;
       padding: 14px 12px;
@@ -69,13 +67,42 @@
       font-size: 11px;
       letter-spacing: .1em;
     }
-    #archive-content { display: none; }
+    #archive-content { display: none; text-align: left; }
+    #archive-content > header { text-align: center; margin-bottom: 42px; }
+    .archive-item { margin: 34px 0 48px; }
+    .archive-item h2 {
+      margin: 0 0 14px;
+      color: #bdbdbd;
+      font-size: 15px;
+      font-weight: normal;
+      letter-spacing: .16em;
+      text-align: left;
+    }
+    .archive-item audio { display: block; width: 100%; margin: 18px 0; }
+    .archive-item img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid #39352c;
+      margin-top: 18px;
+    }
+    .caption {
+      margin-top: 10px;
+      color: #555;
+      font-size: 10px;
+      letter-spacing: .1em;
+      text-align: left;
+    }
     footer {
       position: fixed;
       bottom: 22px;
+      left: 0;
+      width: 100%;
       color: #333;
       font-size: 10px;
       letter-spacing: 2px;
+      text-align: center;
+      pointer-events: none;
     }
   </style>
 </head>
@@ -93,9 +120,27 @@
     </section>
 
     <section id="archive-content">
-      <h1>ACCESS GRANTED</h1>
-      <div class="line"></div>
-      <p>WITAJ W ARCHIWUM<br>LAMB 3301</p>
+      <header>
+        <h1>ACCESS GRANTED</h1>
+        <div class="line"></div>
+        <p>ARCHIWUM LAMB 3301<br>AKTA: WALSZÓWKA</p>
+      </header>
+
+      <section class="archive-item">
+        <h2>01 / NAGRANIE</h2>
+        <p>Wysłuchaj uważnie. Nie wszystko, co istotne, zostało wypowiedziane wprost.</p>
+        <audio controls preload="metadata">
+          <source src="../media/walszowka.mp3" type="audio/mpeg">
+          Twoja przeglądarka nie obsługuje odtwarzania audio.
+        </audio>
+      </section>
+
+      <section class="archive-item">
+        <h2>02 / DOKUMENT KARTOGRAFICZNY</h2>
+        <p>Arkusz mapy okolic Woszczyc. Rok 1827.</p>
+        <img src="../media/mapa-1827.webp" alt="Historyczna mapa okolic Woszczyc z 1827 roku">
+        <div class="caption">ARCHIWUM LAMB 3301 / MAPA HISTORYCZNA / 1827</div>
+      </section>
     </section>
   </main>
   <footer>3301</footer>
@@ -125,6 +170,7 @@
         if (suppliedHash === expectedHash) {
           document.getElementById("gate").style.display = "none";
           document.getElementById("archive-content").style.display = "block";
+          window.scrollTo({ top: 0, behavior: "smooth" });
         } else {
           message.textContent = "ACCESS DENIED";
           input.value = "";
